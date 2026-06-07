@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card shadow">
+        <div class="card-header bg-success text-white text-center py-3">
+          <h4 class="mb-0"><i class="fas fa-user-plus me-2"></i>Create Account</h4>
+        </div>
+        <div class="card-body p-4">
+          <form method="post">
+            {% csrf_token %}
+            {{ form|crispy }}
+            <button type="submit" class="btn btn-success w-100 mt-2">
+              <i class="fas fa-user-plus me-2"></i>Register
+            </button>
+          </form>
+          <hr>
+          <p class="text-center mb-0 text-muted small">
+            Already registered?
+            <a href="{% url 'login' %}" class="fw-semibold">Login here</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

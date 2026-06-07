@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}Home — Lost & Found{% endblock %}
+
+{% block content %}
+<div class="hero text-center">
+  <div class="container">
+    <h1 class="display-4 fw-bold mb-3">Lost something? Found something?</h1>
+    <p class="lead opacity-75 mb-4">Help your community reconnect with their belongings.</p>
+    <a href="{% url 'lost_list' %}" class="btn btn-danger btn-lg px-4 me-3">
+      <i class="fas fa-search me-2"></i>Lost Items
+    </a>
+    <a href="{% url 'found_list' %}" class="btn btn-success btn-lg px-4">
+      <i class="fas fa-hand-holding me-2"></i>Found Items
+    </a>
+    {% if not user.is_authenticated %}
+      <div class="mt-4">
+        <a href="{% url 'register' %}" class="btn btn-outline-light btn-sm">
+          Create an account to post items
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="container my-5">
+
+  <!-- Stats bar -->
+  <div class="row g-3 mb-5 text-center">
+    <div class="col-md-4">
+      <div class="card shadow-sm py-3">
+        <div class="card-body">
+          <i class="fas fa-search fa-2x text-danger mb-2"></i>
+          <h5 class="fw-bold mb-0">Report Lost</h5>
+          <small class="text-muted">Post what you lost with details</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm py-3">
+        <div class="card-body">
+          <i class="fas fa-hand-holding fa-2x text-success mb-2"></i>
+          <h5 class="fw-bold mb-0">Report Found</h5>
+          <small class="text-muted">Post what you found to help others</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm py-3">
+        <div class="card-body">
+          <i class="fas fa-handshake fa-2x text-primary mb-2"></i>
+          <h5 class="fw-bold mb-0">Claim & Reconnect</h5>
+          <small class="text-muted">Submit a claim with proof</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recently Lost -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold">Recently Lost</h3>
+    <a href="{% url 'lost_list' %}" class="btn btn-sm btn-outline-danger">View All &rarr;</a>
+  </div>
+  <div class="row g-3 mb-5">
+    {% for item in recent_lost %}
+    <div class="col-sm-6 col-md-3">
+      <div class="card h-100 shadow-sm">
+        {% if item.image %}
+          <img src="{{ item.image.url }}" class="item-img w-100" alt="{{ item.title }}">
+        {% else %}
+          <div class="img-placeholder"><i class="fas fa-box-open fa-2x text-muted"></i></div>
+        {% endif %}
+        <div class="card-body pb-2">
+          <span class="badge bg-danger mb-1">LOST</span>
+          <span class="badge bg-light text-dark border mb-1">{{ item.category }}</span>
+          <h6 class="card-title mb-1 fw-semibold">{{ item.title }}</h6>
+          <small class="text-muted">
+            <i class="fas fa-map-marker-alt me-1 text-danger"></i>{{ item.location }}
+          </small>
+        </div>
+        <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3">
+          <a href="{% url 'lost_detail' item.pk %}" class="btn btn-sm btn-outline-danger w-100">
+            View
+          </a>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+      <p class="text-muted col-12">No active lost item reports yet.
+        {% if user.is_authenticated %}
+          <a href="{% url 'post_lost' %}">Post one</a>
+        {% endif %}
+      </p>
+    {% endfor %}
+  </div>
+
+  <!-- Recently Found -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold">Recently Found</h3>
+    <a href="{% url 'found_list' %}" class="btn btn-sm btn-outline-success">View All &rarr;</a>
+  </div>
+  <div class="row g-3">
+    {% for item in recent_found %}
+    <div class="col-sm-6 col-md-3">
+      <div class="card h-100 shadow-sm">
+        {% if item.image %}
+          <img src="{{ item.image.url }}" class="item-img w-100" alt="{{ item.title }}">
+        {% else %}
+          <div class="img-placeholder"><i class="fas fa-box-open fa-2x text-muted"></i></div>
+        {% endif %}
+        <div class="card-body pb-2">
+          <span class="badge bg-success mb-1">FOUND</span>
+          <span class="badge bg-light text-dark border mb-1">{{ item.category }}</span>
+          <h6 class="card-title mb-1 fw-semibold">{{ item.title }}</h6>
+          <small class="text-muted">
+            <i class="fas fa-map-marker-alt me-1 text-success"></i>{{ item.location }}
+          </small>
+        </div>
+        <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3">
+          <a href="{% url 'found_detail' item.pk %}" class="btn btn-sm btn-outline-success w-100">
+            View
+          </a>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+      <p class="text-muted col-12">No found item reports yet.
+        {% if user.is_authenticated %}
+          <a href="{% url 'post_found' %}">Post one</a>
+        {% endif %}
+      </p>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

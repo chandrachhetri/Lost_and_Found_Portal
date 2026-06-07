@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <h2 class="fw-bold mb-4"><i class="fas fa-th-list me-2"></i>My Dashboard</h2>
+
+  <ul class="nav nav-tabs mb-4" id="dashTabs">
+    <li class="nav-item">
+      <a class="nav-link active" data-bs-toggle="tab" href="#lostTab">
+        Lost Items <span class="badge bg-danger ms-1">{{ lost_items|length }}</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="tab" href="#foundTab">
+        Found Items <span class="badge bg-success ms-1">{{ found_items|length }}</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="tab" href="#claimsTab">
+        My Claims <span class="badge bg-primary ms-1">{{ claims|length }}</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="tab" href="#receivedTab">
+        Received <span class="badge bg-warning text-dark ms-1">{{ received_claims|length }}</span>
+      </a>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+
+    <!-- My Lost Items -->
+    <div class="tab-pane fade show active" id="lostTab">
+      <a href="{% url 'post_lost' %}" class="btn btn-danger btn-sm mb-3">
+        <i class="fas fa-plus me-1"></i>Post Lost Item
+      </a>
+      {% for item in lost_items %}
+      <div class="card mb-2 shadow-sm">
+        <div class="card-body py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <h6 class="mb-0 fw-semibold">{{ item.title }}</h6>
+            <small class="text-muted">
+              <i class="fas fa-map-marker-alt me-1"></i>{{ item.location }}
+              &nbsp;&middot;&nbsp;
+              <i class="far fa-calendar me-1"></i>{{ item.date_lost }}
+            </small>
+            &nbsp;
+            <span class="badge
+              {% if item.status == 'open' %}bg-primary
+              {% elif item.status == 'claimed' %}bg-success
+              {% else %}bg-secondary{% endif %}">
+              {{ item.status|title }}
+            </span>
+          </div>
+          <div class="d-flex gap-1">
+            <a href="{% url 'lost_detail' item.pk %}"  class="btn btn-sm btn-outline-primary">View</a>
+            <a href="{% url 'edit_lost'   item.pk %}"  class="btn btn-sm btn-warning">Edit</a>
+            <a href="{% url 'delete_lost' item.pk %}"  class="btn btn-sm btn-danger">Delete</a>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+        <p class="text-muted">You haven't posted any lost items yet.</p>
+      {% endfor %}
+    </div>
+
+    <!-- My Found Items -->
+    <div class="tab-pane fade" id="foundTab">
+      <a href="{% url 'post_found' %}" class="btn btn-success btn-sm mb-3">
+        <i class="fas fa-plus me-1"></i>Post Found Item
+      </a>
+      {% for item in found_items %}
+      <div class="card mb-2 shadow-sm">
+        <div class="card-body py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <h6 class="mb-0 fw-semibold">{{ item.title }}</h6>
+            <small class="text-muted">
+              <i class="fas fa-map-marker-alt me-1"></i>{{ item.location }}
+              &nbsp;&middot;&nbsp;
+              <i class="far fa-calendar me-1"></i>{{ item.date_found }}
+            </small>
+            &nbsp;
+            <span class="badge
+              {% if item.status == 'available' %}bg-success
+              {% elif item.status == 'claimed' %}bg-primary
+              {% else %}bg-secondary{% endif %}">
+              {{ item.status|title }}
+            </span>
+          </div>
+          <div class="d-flex gap-1">
+            <a href="{% url 'found_detail' item.pk %}"  class="btn btn-sm btn-outline-success">View</a>
+            <a href="{% url 'edit_found'   item.pk %}"  class="btn btn-sm btn-warning">Edit</a>
+            <a href="{% url 'delete_found' item.pk %}"  class="btn btn-sm btn-danger">Delete</a>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+        <p class="text-muted">You haven't posted any found items yet.</p>
+      {% endfor %}
+    </div>
+
+    <!-- My Claims -->
+    <div class="tab-pane fade" id="claimsTab">
+      {% for claim in claims %}
+      <div class="card mb-2 shadow-sm">
+        <div class="card-body py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <h6 class="mb-0">
+              Claim for:
+              <strong>
+                {% if claim.lost_item %}{{ claim.lost_item.title }}
+                {% elif claim.found_item %}{{ claim.found_item.title }}
+                {% else %}Deleted Item{% endif %}
+              </strong>
+            </h6>
+            <small class="text-muted">{{ claim.message|truncatechars:80 }}</small>
+          </div>
+          <span class="badge fs-6
+            {% if claim.status == 'approved' %}bg-success
+            {% elif claim.status == 'rejected' %}bg-danger
+            {% else %}bg-warning text-dark{% endif %}">
+            {{ claim.status|title }}
+          </span>
+        </div>
+      </div>
+      {% empty %}
+        <p class="text-muted">You haven't submitted any claims yet.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Received Claims -->
+    <div class="tab-pane fade" id="receivedTab">
+      {% for claim in received_claims %}
+      <div class="card mb-2 shadow-sm">
+        <div class="card-body py-2">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+            <div>
+              <h6 class="mb-0">
+                <strong>{{ claim.claimant.username }}</strong> claims
+                <em>
+                  {% if claim.lost_item %}{{ claim.lost_item.title }}
+                  {% elif claim.found_item %}{{ claim.found_item.title }}
+                  {% else %}Deleted Item{% endif %}
+                </em>
+              </h6>
+              <small class="text-muted d-block mb-1">{{ claim.message|truncatechars:100 }}</small>
+              {% if claim.proof_image %}
+                <a href="{{ claim.proof_image.url }}" target="_blank"
+                   class="btn btn-sm btn-outline-secondary">
+                  <i class="fas fa-image me-1"></i>View Proof
+                </a>
+              {% endif %}
+            </div>
+            {% if claim.status == 'pending' %}
+              <div class="d-flex gap-2">
+                <form method="post" action="{% url 'update_claim_status' claim.pk 'approve' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-success">
+                    <i class="fas fa-check me-1"></i>Approve
+                  </button>
+                </form>
+                <form method="post" action="{% url 'update_claim_status' claim.pk 'reject' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-danger">
+                    <i class="fas fa-times me-1"></i>Reject
+                  </button>
+                </form>
+              </div>
+            {% else %}
+              <span class="badge fs-6
+                {% if claim.status == 'approved' %}bg-success{% else %}bg-danger{% endif %}">
+                {{ claim.status|title }}
+              </span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% empty %}
+        <p class="text-muted">No claims received yet.</p>
+      {% endfor %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

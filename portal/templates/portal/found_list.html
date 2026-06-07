@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Found Items{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="fas fa-hand-holding text-success me-2"></i>Found Items</h2>
+    {% if user.is_authenticated %}
+      <a href="{% url 'post_found' %}" class="btn btn-success">
+        <i class="fas fa-plus me-1"></i>Post Found Item
+      </a>
+    {% endif %}
+  </div>
+
+  <form method="get" class="row g-2 mb-4">
+    <div class="col-md-6">
+      <input type="text" name="q" value="{{ query }}" class="form-control shadow-sm"
+             placeholder="Search found items...">
+    </div>
+    <div class="col-md-4">
+      <select name="category" class="form-select shadow-sm">
+        <option value="">All Categories</option>
+        <option value="electronics" {% if category == 'electronics' %}selected{% endif %}>Electronics</option>
+        <option value="clothing"    {% if category == 'clothing'    %}selected{% endif %}>Clothing</option>
+        <option value="documents"   {% if category == 'documents'   %}selected{% endif %}>Documents</option>
+        <option value="keys"        {% if category == 'keys'        %}selected{% endif %}>Keys</option>
+        <option value="bags"        {% if category == 'bags'        %}selected{% endif %}>Bags</option>
+        <option value="jewelry"     {% if category == 'jewelry'     %}selected{% endif %}>Jewelry</option>
+        <option value="other"       {% if category == 'other'       %}selected{% endif %}>Other</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button class="btn btn-success w-100" type="submit">Search</button>
+      {% if query or category %}
+        <a href="{% url 'found_list' %}" class="btn btn-outline-secondary">✕</a>
+      {% endif %}
+    </div>
+  </form>
+
+  <div class="row g-3">
+    {% for item in items %}
+    <div class="col-sm-6 col-md-4">
+      <div class="card h-100 shadow-sm">
+        {% if item.image %}
+          <img src="{{ item.image.url }}" class="item-img w-100" alt="{{ item.title }}">
+        {% else %}
+          <div class="img-placeholder"><i class="fas fa-box-open fa-3x text-muted"></i></div>
+        {% endif %}
+        <div class="card-body">
+          <div class="mb-2">
+            <span class="badge bg-success">FOUND</span>
+            <span class="badge bg-secondary">{{ item.category }}</span>
+          </div>
+          <h5 class="card-title mb-1 fw-semibold">{{ item.title }}</h5>
+          <p class="text-muted small mb-2">{{ item.description|truncatechars:70 }}</p>
+          <p class="mb-1 small"><i class="fas fa-map-marker-alt text-success me-1"></i>{{ item.location }}</p>
+          <p class="mb-0 text-muted small"><i class="far fa-calendar me-1"></i>Found on {{ item.date_found }}</p>
+        </div>
+        <div class="card-footer bg-transparent border-0 pb-3 px-3">
+          <a href="{% url 'found_detail' item.pk %}" class="btn btn-outline-success btn-sm w-100">
+            View Details
+          </a>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="alert alert-light border shadow-sm">
+          No found items yet.
+          {% if user.is_authenticated %}
+            <a href="{% url 'post_found' %}">Post one?</a>
+          {% else %}
+            <a href="{% url 'login' %}">Login to post.</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

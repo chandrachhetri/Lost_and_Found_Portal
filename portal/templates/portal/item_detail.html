@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.title }}{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary mb-3">
+    <i class="fas fa-arrow-left me-1"></i>Back
+  </a>
+  <div class="row g-4">
+    <div class="col-md-5">
+      {% if item.image %}
+        <img src="{{ item.image.url }}" class="img-fluid rounded-3 shadow w-100"
+             style="max-height:400px; object-fit:cover;" alt="{{ item.title }}">
+      {% else %}
+        <div class="d-flex align-items-center justify-content-center rounded-3 bg-light shadow-sm"
+             style="height:320px;">
+          <i class="fas fa-image fa-5x text-muted"></i>
+        </div>
+      {% endif %}
+    </div>
+    <div class="col-md-7">
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        {% if item_type == 'lost' %}
+          <span class="badge bg-danger fs-6 px-3 py-2">LOST</span>
+        {% else %}
+          <span class="badge bg-success fs-6 px-3 py-2">FOUND</span>
+        {% endif %}
+        <span class="badge bg-secondary fs-6 px-3 py-2">{{ item.category }}</span>
+        <span class="badge bg-info text-dark fs-6 px-3 py-2">{{ item.status|title }}</span>
+      </div>
+
+      <h2 class="fw-bold mb-2">{{ item.title }}</h2>
+      <p class="text-muted mb-4" style="line-height:1.7">{{ item.description }}</p>
+
+      <table class="table table-bordered shadow-sm rounded-3 overflow-hidden">
+        <tbody>
+          <tr>
+            <th class="bg-light" style="width:35%">
+              <i class="fas fa-map-marker-alt me-2 text-danger"></i>Location
+            </th>
+            <td>{{ item.location }}</td>
+          </tr>
+          <tr>
+            <th class="bg-light"><i class="far fa-calendar me-2"></i>Date</th>
+            <td>
+              {% if item_type == 'lost' %}{{ item.date_lost }}
+              {% else %}{{ item.date_found }}{% endif %}
+            </td>
+          </tr>
+          <tr>
+            <th class="bg-light"><i class="fas fa-phone me-2"></i>Contact</th>
+            <td>{{ item.contact }}</td>
+          </tr>
+          <tr>
+            <th class="bg-light"><i class="fas fa-user me-2"></i>Posted by</th>
+            <td>{{ item.user.username }}</td>
+          </tr>
+          <tr>
+            <th class="bg-light"><i class="far fa-clock me-2"></i>Posted on</th>
+            <td>{{ item.created_at|date:"M d, Y" }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      {% if user.is_authenticated and user != item.user %}
+        <a href="{% url 'claim_item' item_type item.pk %}" class="btn btn-primary px-4">
+          <i class="fas fa-hand-paper me-2"></i>Submit a Claim
+        </a>
+      {% elif not user.is_authenticated %}
+        <a href="{% url 'login' %}" class="btn btn-outline-primary px-4">
+          Login to Submit a Claim
+        </a>
+      {% endif %}
+
+      {% if user == item.user %}
+        <div class="d-flex gap-2 mt-3">
+          {% if item_type == 'lost' %}
+            <a href="{% url 'edit_lost' item.pk %}"   class="btn btn-warning">
+              <i class="fas fa-edit me-1"></i>Edit
+            </a>
+            <a href="{% url 'delete_lost' item.pk %}" class="btn btn-danger">
+              <i class="fas fa-trash me-1"></i>Delete
+            </a>
+          {% else %}
+            <a href="{% url 'edit_found' item.pk %}"   class="btn btn-warning">
+              <i class="fas fa-edit me-1"></i>Edit
+            </a>
+            <a href="{% url 'delete_found' item.pk %}" class="btn btn-danger">
+              <i class="fas fa-trash me-1"></i>Delete
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
